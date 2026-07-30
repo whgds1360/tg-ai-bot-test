@@ -1,40 +1,35 @@
-using IniParser;
-using IniParser.Model;
+using DotNetEnv;
+using EasyLog;
+using EasyLog.LogTypes;
 
 namespace Program
 {
-    static partial class ResourceManager
+    internal static class ResourceManager
     {
         private static string? token;
-        private static IniData? data;
+        private static string? apiKey;
 
-        private static void LoadConfig()
+        public static void initData()
         {
-            var parser = new FileIniDataParser();
+            Env.Load(path: "../config.env");
 
-            data = parser.ReadFile("../config.ini"); 
-        }
-
-        private static void LoadToken()
-        {
-            if (data != null && data.Sections.ContainsSection("Bot"))
+            if (!string.IsNullOrEmpty(Env.GetString("TOKEN")) && !string.IsNullOrEmpty(Env.GetString("API_KEY")))
             {
-                if (data["Bot"].ContainsKey("TOKEN"))
-                {
-                    token = data["Bot"]["TOKEN"];
-                }
+                token = Env.GetString("TOKEN");
+                apiKey = Env.GetString("API_KEY");
+            }
+            else
+            {
+                Log.WriteLine<Error>("Ошибка подгрузки ресурсов из env!");
             }
         }
-
-        public static void Init()
+        public static string? GetToken()
         {
-            LoadConfig();
-            LoadToken();
+            return token;
         }
-
-        public static string? getToken()
+        public static string? GetApiKey()
         {
-            return token  ?? "Отсутствует";
+            return apiKey;
         }
     }
 }

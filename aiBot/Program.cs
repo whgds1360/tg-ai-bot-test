@@ -1,11 +1,22 @@
-﻿namespace Program
+﻿using EasyLog;
+using EasyLog.LogTypes;
+
+namespace Program
 {
-    static partial class Program
+    internal static class Program
     {
-        public static void Main()
+        public static async Task Main()
         {
-            ResourceManager.Init();
-            Console.Write($"Токен: {ResourceManager.getToken()}");
+            ResourceManager.initData();
+            RequestManager.ConnectClient();
+            BotManager.ConnectClient();
+
+            await BotManager.Start();
+
+            Log.WriteLine<Info>("Нажмите любую клавишу для остановки...");
+            Console.ReadKey();
+    
+            BotManager.Stop();
         }
     }
 }
